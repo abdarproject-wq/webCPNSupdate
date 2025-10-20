@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - AI For CPNS{% endblock %}
+
+{% block content %}
+<style>
+    .progress-bar {
+        transition: width 0.6s ease;
+    }
+    .icon-link {
+        text-decoration: none;
+        color: inherit;
+    }
+    .icon-link:hover .card {
+        transform: translateY(-5px);
+        box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
+    }
+    .card {
+        transition: transform .2s ease-in-out, box-shadow .2s ease-in-out;
+    }
+    .score-box {
+        border-left: 4px solid var(--bs-primary);
+    }
+</style>
+
+<div class="container py-5">
+    <h2 class="pb-2 border-bottom mb-4">Selamat Belajar, {{ user.username|default:'Pengguna' }}!</h2>
+
+    <div class="row g-4 mb-5">
+        <div class="col-lg-8">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Progres Materi Belajar</h5>
+                    <p class="card-text text-muted">Materi yang telah Anda tandai selesai.</p>
+                    <div class="progress" style="height: 25px;">
+                        <div class="progress-bar" role="progressbar" style="width: {{ material_progress }}%;" aria-valuenow="{{ material_progress }}" aria-valuemin="0" aria-valuemax="100">
+                            {{ material_progress }}%
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Skor Tryout Terakhir</h5>
+                    {% for attempt in recent_attempts %}
+                        <div class="d-flex justify-content-between align-items-center p-2 mb-1 score-box bg-light">
+                            <span>{{ attempt.tryout.title }}</span>
+                            <span class="fw-bold fs-5">{{ attempt.score|floatformat:0 }}</span>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted">Anda belum menyelesaikan tryout apapun.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {% if weaknesses %}
+    <div class="alert alert-warning mb-5">
+        <h4 class="alert-heading">💡 Topik yang Perlu Ditingkatkan</h4>
+        <p>Berdasarkan hasil tryout terakhir, kami sarankan Anda fokus mempelajari:</p>
+        <hr>
+        <ul class="mb-0">
+            {% for topic in weaknesses %}
+                <li><strong>{{ topic }}</strong></li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <h3 class="mb-3">Akses Cepat</h3>
+    <div class="row g-4 row-cols-1 row-cols-lg-3">
+        <div class="col">
+            <a href="{% url 'tryouts:list' %}" class="icon-link">
+                <div class="card h-100 text-center shadow-sm">
+                    <div class="card-body p-4">
+                        <h1 class="display-4">🚀</h1>
+                        <h4 class="fw-bold mt-3">Mulai Tryout Baru</h4>
+                        <p class="text-muted">Uji kemampuan Anda dengan simulasi terbaru.</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col">
+            <a href="{% url 'materials:materials_home' %}" class="icon-link">
+                <div class="card h-100 text-center shadow-sm">
+                    <div class="card-body p-4">
+                        <h1 class="display-4">📚</h1>
+                        <h4 class="fw-bold mt-3">Lanjut Belajar Materi</h4>
+                        <p class="text-muted">Perdalam pemahaman di setiap kompetensi.</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col">
+            <a href="{% url 'core:paket' %}" class="icon-link">
+                <div class="card h-100 text-center shadow-sm">
+                    <div class="card-body p-4">
+                        <h1 class="display-4">🎯</h1>
+                        <h4 class="fw-bold mt-3">Latihan Soal Harian</h4>
+                        <p class="text-muted">Pilih paket latihan soal sesuai kebutuhan Anda.</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

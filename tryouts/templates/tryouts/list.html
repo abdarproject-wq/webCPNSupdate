@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Daftar Try Out{% endblock %}
+
+{% block content %}
+<h3 class="mb-3">Pilih Try Out</h3>
+
+<div class="row g-3 mb-5">
+  {% for t in tryouts %}
+  <div class="col-md-4">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body d-flex flex-column">
+        <h5 class="card-title">{{ t.title }}</h5>
+        <p class="card-text text-muted">Durasi: {{ t.duration_minutes }} menit</p>
+        <a class="btn btn-primary mt-auto" href="{% url 'tryouts:start' t.id %}">Mulai Kerjakan</a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+    <div class="alert alert-info">Belum ada tryout yang tersedia saat ini.</div>
+  {% endfor %}
+</div>
+
+<h3 class="mb-3">Riwayat Pengerjaan Saya</h3>
+{% if user.is_authenticated %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Nama Try Out</th>
+          <th>Tanggal</th>
+          <th class="text-center">Skor</th>
+          <th class="text-center">Status</th>
+          <th class="text-center">Opsi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in my_attempts %}
+        <tr>
+          <td>{{ a.tryout.title }}</td>
+          <td class="text-muted">{{ a.created_at|date:"d M Y, H:i" }}</td>
+          <td class="fw-bold text-center">{{ a.score|floatformat:0 }}</td>
+          <td class="text-center">
+            {% if a.is_finished %}
+              <span class="badge bg-success">Selesai</span>
+            {% else %}
+              <span class="badge bg-warning text-dark">Belum Selesai</span>
+            {% endif %}
+          </td>
+          <td class="text-center">
+            {% if a.is_finished %}
+              <a class="btn btn-info btn-sm" href="{% url 'tryouts:detail' a.id %}">Lihat Hasil</a>
+            {% else %}
+              <a class="btn btn-outline-primary btn-sm" href="{% url 'tryouts:question' a.id 1 %}">Lanjutkan</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-4">Anda belum pernah mengerjakan tryout.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="alert alert-warning">Silakan <a href="{% url 'accounts:login' %}">login</a> untuk melihat riwayat tryout Anda.</div>
+{% endif %}
+{% endblock %}

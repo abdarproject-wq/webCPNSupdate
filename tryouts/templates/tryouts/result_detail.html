@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Hasil Try Out: {{ attempt.tryout.title }}{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="text-center mb-4">
+        <h2 class="mb-2">Hasil Try Out</h2>
+        <h4 class="text-muted">{{ attempt.tryout.title }}</h4>
+        <p>Dikerjakan pada: {{ attempt.completed_at|date:"d M Y, H:i" }} WIB</p>
+    </div>
+
+    <div class="d-flex justify-content-center mb-4">
+        <a href="{% url 'tryouts:leaderboard' attempt.tryout.id %}" class="btn btn-outline-primary">🏆 Lihat Papan Peringkat</a>
+    </div>
+    <ul class="nav nav-tabs nav-fill mb-4" id="resultTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="statistik-tab" data-bs-toggle="tab" data-bs-target="#statistik" type="button">📊 Statistik</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="pembahasan-tab" data-bs-toggle="tab" data-bs-target="#pembahasan" type="button">📚 Pembahasan</button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="resultTabContent">
+        
+        <div class="tab-pane fade show active" id="statistik" role="tabpanel">
+            <h3 class="mb-3">Ringkasan Skor</h3>
+            <div class="row">
+                {% for category, data in stats.items %}
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-header fw-bold fs-5 text-center">{{ category }}</div>
+                        <div class="card-body">
+                            <h2 class="card-title text-center mb-3">
+                                Skor: <span class="fw-bold">{{ data.score|floatformat:0 }}</span>
+                            </h2>
+                            <ul class="list-group list-group-flush">
+                                {% if category != 'TKP' %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Benar <span class="badge bg-success rounded-pill">{{ data.correct|default:0 }}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Salah <span class="badge bg-danger rounded-pill">{{ data.wrong|default:0 }}</span>
+                                </li>
+                                {% endif %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Kosong <span class="badge bg-secondary rounded-pill">{{ data.blank|default:0 }}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center text-muted">
+                                    Ambang Batas <span class="fw-bold">{{ data.passing_score }}</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="alert {% if pass_status %}alert-success{% else %}alert-danger{% endif %} mt-3 text-center fs-5">
+                <strong>Status Kelulusan: {% if pass_status %}SELAMAT, ANDA LULUS!{% else %}MAAF, ANDA BELUM LULUS.{% endif %}</strong>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="pembahasan" role="tabpanel">
+            <div class="row g-4">
+                <div class="col-md-8">
+                    {% for r in review_data %}
+                    <div class="card mb-3" id="soal-{{ forloop.counter }}">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span class="fw-bold">Soal #{{ forloop.counter }}</span>
+                            <span class="badge bg-primary">{{ r.answer.question.category }}</span>
+                        </div>
+                        <div class="card-body">
+                            <p class="mb-4">{{ r.answer.question.text|linebreaksbr }}</p>
+                            {% for option in r.answer.question.options.all %}
+                            <div class="p-3 mb-2 rounded border {% if not r.answer.question.is_tkp and option.is_correct %}bg-success-subtle border-success-subtle{% endif %} {% if r.answer.selected_id == option.id and not r.answer.is_correct %}bg-danger-subtle border-danger-subtle{% endif %}">
+                                {{ option.text }}
+                                {% if r.answer.selected_id == option.id %}<span class="fw-bold text-primary float-end">← Jawaban Anda</span>{% endif %}
+                            </div>
+                            {% endfor %}
+                            {% if r.answer.question.explanation %}<hr><p class="mb-1"><strong>Pembahasan:</strong></p><div class="alert alert-light">{{ r.answer.question.explanation|linebreaks }}</div>{% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow-sm sticky-top" style="top: 20px;">
+                        <div class="card-header text-center">Navigasi Soal</div>
+                        <div class="card-body">
+                            <div class="nomor-soal-grid">
+                                {% for r in review_data %}<a href="#soal-{{ forloop.counter }}" class="d-flex align-items-center justify-content-center text-decoration-none rounded-circle q-nav-item {% if r.answer.selected_id is None %}bg-secondary text-white{% elif r.answer.is_correct %}bg-success text-white{% else %}bg-danger text-white{% endif %}">{{ forloop.counter }}</a>{% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-5 text-center">
+        <a href="{% url 'tryouts:list' %}" class="btn btn-secondary">&larr; Kembali ke Daftar Try Out</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .nomor-soal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 8px; }
+    .q-nav-item { width: 40px; height: 40px; transition: transform 0.1s ease-in-out; }
+    .q-nav-item:hover { transform: scale(1.1); font-weight: bold; }
+</style>
+{% endblock %}

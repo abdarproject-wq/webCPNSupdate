@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Materi Belajar SKD{% endblock %}
+{% block content %}
+<h3 class="mb-3">Materi Belajar SKD</h3>
+
+<ul class="nav nav-tabs mb-4" id="materiTab" role="tablist">
+  <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#twk-pane" type="button">TWK</button></li>
+  <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tiu-pane" type="button">TIU</button></li>
+  <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tkp-pane" type="button">TKP</button></li>
+</ul>
+
+<div class="tab-content" id="materiTabContent">
+  <div class="tab-pane fade show active" id="twk-pane" role="tabpanel">
+    <div class="list-group">
+      {% for t in twk %}
+        {# MENGGUNAKAN URL DINAMIS #}
+        <a class="list-group-item list-group-item-action" href="{% url 'materials:materials_topic' t.slug %}">{{ t.name }}</a>
+      {% empty %}
+        <p class="text-muted">Belum ada topik materi untuk TWK.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="tab-pane fade" id="tiu-pane" role="tabpanel">
+    <div class="list-group">
+      {% for t in tiu %}
+        <a class="list-group-item list-group-item-action" href="{% url 'materials:materials_topic' t.slug %}">{{ t.name }}</a>
+      {% empty %}
+        <p class="text-muted">Belum ada topik materi untuk TIU.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="tab-pane fade" id="tkp-pane" role="tabpanel">
+    <div class="list-group">
+      {% for t in tkp %}
+        <a class="list-group-item list-group-item-action" href="{% url 'materials:materials_topic' t.slug %}">{{ t.name }}</a>
+      {% empty %}
+        <p class="text-muted">Belum ada topik materi untuk TKP.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

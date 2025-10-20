@@ -1,0 +1,56 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<div id="content-main">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <fieldset class="module aligned">
+            {% for field in form %}
+            <div class="form-row">
+                {{ field.errors }}
+                {{ field.label_tag }}
+                {{ field }}
+                {% if field.help_text %}
+                <div class="help">{{ field.help_text|safe }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </fieldset>
+        <div class="submit-row">
+            <input type="submit" value="Upload" class="default">
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const hierarchy = JSON.parse('{{ competency_hierarchy_json|escapejs }}');
+    const parentSelect = document.getElementById('id_parent_competency');
+    const childSelect = document.getElementById('id_competency');
+
+    function updateChildOptions() {
+        const parentId = parentSelect.value;
+        const children = hierarchy[parentId] || [];
+
+        childSelect.innerHTML = '';
+
+        if (children.length === 0 && parentId) {
+            const option = new Option(parentSelect.options[parentSelect.selectedIndex].text, parentId);
+            childSelect.add(option);
+        } else if (children.length > 0) {
+            if (children.length > 1 && children[0].id.toString() !== parentId) {
+                childSelect.add(new Option('---------', '', true, true));
+            }
+            children.forEach(child => {
+                const option = new Option(child.name, child.id);
+                childSelect.add(option);
+            });
+        }
+    }
+
+    parentSelect.addEventListener('change', updateChildOptions);
+    if (!parentSelect.value) {
+        childSelect.parentElement.style.display = 'none';
+    }
+});
+</script>
+{% endblock %}

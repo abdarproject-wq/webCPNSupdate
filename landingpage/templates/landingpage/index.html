@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% block title %}Persiapan CPNS Terarah - AI for CPNS{% endblock %}
+
+{% block content %}
+<style>
+    .hero-section {
+        background-color: #f8f9fa;
+        padding: 6rem 0;
+    }
+    .feature-icon {
+        font-size: 3rem;
+        color: var(--bs-primary);
+    }
+    .testimonial-card {
+        background-color: #f8f9fa;
+        border-left: 5px solid var(--bs-primary);
+    }
+    .price-card.featured {
+        border: 2px solid var(--bs-primary);
+        transform: scale(1.05);
+    }
+</style>
+
+<div class="hero-section text-center">
+    <div class="container">
+        <h1 class="display-4 fw-bold">Taklukkan Tes CPNS 2025 dengan Persiapan Terarah</h1>
+        <p class="lead my-4">Platform belajar berbasis data yang dirancang untuk membantumu lulus SKD CPNS dengan lebih percaya diri.</p>
+        <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg">Daftar Gratis Sekarang</a>
+    </div>
+</div>
+
+<div class="container my-5 py-5">
+    <section id="fitur" class="text-center">
+        <h2 class="mb-5">Fitur Unggulan Kami</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-icon mb-3">📝</div>
+                <h4 class="fw-bold">Materi Super Lengkap</h4>
+                <p class="text-muted">Rangkuman materi terstruktur sesuai dengan kisi-kisi terbaru dari BKN.</p>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-icon mb-3">💻</div>
+                <h4 class="fw-bold">Tryout Realistis</h4>
+                <p class="text-muted">Simulasi ujian berbasis CAT yang akurat untuk membiasakan Anda dengan tekanan waktu.</p>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-icon mb-3">📊</div>
+                <h4 class="fw-bold">Analisis Kelemahan</h4>
+                <p class="text-muted">Sistem cerdas yang menunjukkan di mana letak kelemahan Anda secara spesifik.</p>
+            </div>
+        </div>
+    </section>
+
+    {% if testimonials %}
+    <section id="testimoni" class="my-5 py-5">
+        <h2 class="text-center mb-5">Apa Kata Mereka yang Sudah Lolos?</h2>
+        <div class="row g-4">
+            {% for t in testimonials %}
+            <div class="col-md-6">
+                <div class="testimonial-card p-4 h-100">
+                    <blockquote class="blockquote mb-0">
+                        <p>"{{ t.quote }}"</p>
+                        <footer class="blockquote-footer mt-2">{{ t.author }}, <cite title="Source Title">{{ t.role }}</cite></footer>
+                    </blockquote>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if packages %}
+    <section id="harga" class="my-5 py-5 text-center">
+        <h2 class="mb-5">Pilih Paket Belajar Anda</h2>
+        <div class="row justify-content-center g-4">
+            {% for p in packages %}
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm {% if p.is_featured %}price-card featured{% else %}price-card{% endif %}">
+                    <div class="card-header py-3">
+                        <h4 class="my-0 fw-normal">{{ p.name }}</h4>
+                    </div>
+                    <div class="card-body">
+                        <h1 class="card-title pricing-card-title">Rp{{ p.price|floatformat:"0" }}</h1>
+                        <ul class="list-unstyled mt-3 mb-4">
+                            {% for feature in p.get_features_as_list %}
+                                <li>{{ feature }}</li>
+                            {% endfor %}
+                        </ul>
+                        <a href="{% url 'accounts:register' %}" class="w-100 btn btn-lg {% if p.is_featured %}btn-primary{% else %}btn-outline-primary{% endif %}">Daftar Sekarang</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if faqs %}
+    <section id="faq" class="my-5 py-5">
+        <h2 class="text-center mb-5">Pertanyaan Umum (FAQ)</h2>
+        <div class="accordion" id="faqAccordion">
+            {% for f in faqs %}
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="heading{{ f.id }}">
+                    <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ f.id }}">
+                        {{ f.question }}
+                    </button>
+                </h2>
+                <div id="collapse{{ f.id }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        {{ f.answer|linebreaksbr }}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

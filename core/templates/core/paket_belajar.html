@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Pilih Mode Latihan{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="text-center mb-5">
+        <h1>{{ judul_halaman }}</h1>
+        <p class="lead">
+            Pilih jenis latihan yang paling sesuai dengan kebutuhan belajar Anda hari ini.
+        </p>
+    </div>
+
+    <div class="row justify-content-center">
+        {% for latihan in daftar_latihan %}
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 shadow-sm {% if latihan.is_featured %}border-2 border-primary{% endif %}">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title {% if latihan.is_featured %}text-primary{% endif %}">{{ latihan.nama }}</h5>
+                    <p class="card-text text-muted">{{ latihan.deskripsi }}</p>
+                    
+                    <a href="{% url latihan.url_name %}" class="btn {% if latihan.is_featured %}btn-primary{% else %}btn-outline-primary{% endif %} mt-auto">Pilih Mode Ini</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="text-center mt-4">
+        <a href="{% url 'core:dashboard' %}" class="btn btn-secondary">
+            &larr; Kembali ke Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}{{ topic.name }} - Materi Belajar{% endblock %}
+
+{% block content %}
+<h3 class="mb-4">{{ topic.category }} – {{ topic.name }}</h3>
+
+<div class="list-group">
+  {% for item in materials_with_status %}
+  <div class="list-group-item">
+    <div class="d-flex w-100 justify-content-between align-items-center">
+      <a class="text-decoration-none text-dark stretched-link" data-bs-toggle="collapse" href="#m{{ item.material.id }}">
+        <h5>{{ item.material.title }}</h5>
+      </a>
+      <div class="form-check">
+        <input 
+          class="form-check-input" 
+          type="checkbox" 
+          value="" 
+          id="check-{{ item.material.id }}" 
+          data-material-id="{{ item.material.id }}"
+          {% if item.is_completed %}checked{% endif %}
+          style="transform: scale(1.5); z-index: 2; position: relative;"
+        >
+      </div>
+    </div>
+    <div id="m{{ item.material.id }}" class="collapse pt-3">
+      <div class="card card-body">
+        {{ item.material.content|safe|linebreaks }}
+        {% if item.material.file %}
+          <hr>
+          <a href="{{ item.material.file.url }}" class="btn btn-sm btn-outline-primary mt-2" target="_blank">Download Lampiran</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="alert alert-info">Belum ada materi untuk topik ini.</div>
+  {% endfor %}
+</div>
+
+<div class="mt-4">
+    <a href="{% url 'materials:materials_home' %}" class="btn btn-secondary">&larr; Kembali ke Daftar Topik</a>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Ambil semua checkbox progress
+    const progressCheckboxes = document.querySelectorAll('.form-check-input[data-material-id]');
+    
+    progressCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            const materialId = this.dataset.materialId;
+            const url = `/materials/toggle-progress/${materialId}/`;
+            
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}', // Kirim CSRF token
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log(`Materi ${materialId} status: ${data.is_completed}`);
+                // Anda bisa menambahkan notifikasi "Tersimpan!" di sini jika mau
+            })
+            .catch(error => {
+                console.error('Terjadi kesalahan:', error);
+                // Kembalikan checkbox ke status semula jika gagal
+                this.checked = !this.checked; 
+            });
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Papan Peringkat: {{ tryout.title }}{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="text-center mb-4">
+        <h2>Papan Peringkat</h2>
+        <p class="lead text-muted">{{ tryout.title }}</p>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 80px;" class="text-center">Peringkat</th>
+                            <th>Nama Pengguna</th>
+                            <th class="text-center">Skor</th>
+                            <th class="text-center">Waktu Pengerjaan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for attempt in leaderboard %}
+                        <tr {% if attempt.user == user %}class="table-primary"{% endif %}>
+                            <td class="text-center fw-bold fs-5">
+                                {% if forloop.counter == 1 %}🥇
+                                {% elif forloop.counter == 2 %}🥈
+                                {% elif forloop.counter == 3 %}🥉
+                                {% else %}{{ forloop.counter }}
+                                {% endif %}
+                            </td>
+                            <td>{{ attempt.user.username }}</td>
+                            <td class="text-center fw-bold">{{ attempt.score|floatformat:0 }}</td>
+                            <td class="text-center text-muted">{{ attempt.duration }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-4">Belum ada peserta yang menyelesaikan tryout ini.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mt-4">
+        <a href="{% url 'tryouts:list' %}" class="btn btn-secondary">&larr; Kembali ke Daftar Tryout</a>
+    </div>
+</div>
+{% endblock %}

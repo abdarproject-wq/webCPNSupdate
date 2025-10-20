@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Latihan Soal Kustom{% endblock %}
+
+{% block content %}
+<div class="container my-5" style="max-width: 600px;">
+    <div class="text-center mb-4">
+        <h2>Latihan Soal per Topik</h2>
+        <p class="lead">Pilih topik spesifik yang ingin Anda latih hari ini.</p>
+    </div>
+
+    <form method="post" class="card shadow-sm">
+        {% csrf_token %}
+        <div class="card-body">
+            <div class="mb-3">
+                <label for="category" class="form-label fw-bold">1. Pilih Kategori Besar</label>
+                <select id="category" class="form-select form-select-lg">
+                    <option value="">Semua Kategori</option>
+                    <option value="TWK">Tes Wawasan Kebangsaan (TWK)</option>
+                    <option value="TIU">Tes Intelegensi Umum (TIU)</option>
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <label for="competency" class="form-label fw-bold">2. Pilih Topik Spesifik</label>
+                <select name="competency_id" id="competency" class="form-select form-select-lg" required>
+                    <option value="" disabled selected>-- Pilih Kategori Dulu --</option>
+                    {% for competency in competencies %}
+                        <option value="{{ competency.id }}" data-category="{{ competency.category }}">{{ competency.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="num_questions" class="form-label fw-bold">3. Jumlah Soal</label>
+                <select name="num_questions" id="num_questions" class="form-select form-select-lg">
+                    <option value="10">10 Soal</option>
+                    <option value="20" selected>20 Soal</option>
+                    <option value="30">30 Soal</option>
+                </select>
+            </div>
+        </div>
+        <div class="card-footer p-3">
+            <button type="submit" class="btn btn-primary btn-lg w-100">Mulai Latihan</button>
+        </div>
+    </form>
+
+    <div class="text-center mt-4">
+        <a href="{% url 'core:paket' %}" class="btn btn-secondary">&larr; Kembali ke Pilihan Paket</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const categorySelect = document.getElementById('category');
+    const competencySelect = document.getElementById('competency');
+    const originalOptions = Array.from(competencySelect.options);
+
+    function filterCompetencies() {
+        const selectedCategory = categorySelect.value;
+        const currentCompetencyValue = competencySelect.value;
+        
+        let previouslySelectedOptionStillVisible = false;
+
+        competencySelect.innerHTML = '';
+        competencySelect.add(originalOptions[0].cloneNode(true));
+
+        originalOptions.forEach(optionNode => {
+            const option = optionNode.cloneNode(true);
+            if (option.value) {
+                const matchesCategory = (selectedCategory === '' || option.dataset.category === selectedCategory);
+                if (matchesCategory) {
+                    competencySelect.add(option);
+                    if (option.value === currentCompetencyValue) {
+                        previouslySelectedOptionStillVisible = true;
+                    }
+                }
+            }
+        });
+
+        if (previouslySelectedOptionStillVisible) {
+            competencySelect.value = currentCompetencyValue;
+        } else {
+            competencySelect.selectedIndex = 0;
+        }
+    }
+
+    categorySelect.addEventListener('change', filterCompetencies);
+    filterCompetencies();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Daftar Latihan Soal: {{ category_name }}{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h2 class="text-center mb-4">Latihan Soal: {{ category_name }}</h2>
+
+    <div class="row g-3">
+        {% for set in practice_sets %}
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">{{ set.title }}</h5>
+                    <p class="card-text text-muted">Durasi: {{ set.duration_minutes }} menit</p>
+                    <a href="{% url 'practice:start_set' set.id %}" class="btn btn-primary mt-auto">Mulai Latihan</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+            <div class="col">
+                <div class="alert alert-info">
+                    Belum ada set latihan soal untuk kategori ini. Silakan tambahkan melalui halaman Admin.
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="text-center mt-5">
+        <a href="{% url 'core:paket' %}" class="btn btn-secondary">
+            &larr; Kembali ke Pilihan Paket
+        </a>
+    </div>
+</div>
+{% endblock %}
